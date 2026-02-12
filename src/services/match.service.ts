@@ -17,7 +17,7 @@ export const useMatchHooks = () => {
         Accept: "application/json",
       },
     });
-    return data?.data?.slice(0, 20) || [];
+    return data?.data?.slice(3900, 3946) || [];
   };
 
   // --- Get Contests ---
@@ -60,7 +60,6 @@ export const useMatchHooks = () => {
     console.log("data", data);
     return data || [];
   };
-
 
   // --- Get Leagues Details ---
   const getLeaguesDetails = async (challengeid: string) => {
@@ -222,7 +221,7 @@ export const useMatchHooks = () => {
     myTeam,
     joinLeague,
     myJoinedLeagues,
-    joinedmatches
+    joinedmatches,
   };
 };
 

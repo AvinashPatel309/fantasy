@@ -307,7 +307,7 @@ export function MyMatchesScreen({ onNavigate }: MyMatchesScreenProps) {
             </motion.div>
           )}
 
-          {activeTab === 'live' && liveStats.investment > 0 && (
+          {activeTab === 'live' &&  (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -541,11 +541,11 @@ export function MyMatchesScreen({ onNavigate }: MyMatchesScreenProps) {
                       )}
 
                       {/* Investment & Profit/Loss Card */}
-                      {match.investment && (
+                      {/* {match.investment && ( */}
                         <div className="mb-3 p-3 bg-gradient-to-r from-white/10 to-white/5 border border-white/10 rounded-xl backdrop-blur-sm shadow-lg space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-xs text-gray-400 font-medium">Investment</span>
-                            <span className="text-sm text-white font-bold">{Math.floor(match.investment)} USDT</span>
+                            <span className="text-sm text-white font-bold">{Math.floor(match.investment) || '00'} USDT</span>
                           </div>
                           <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
                           {match.status === 'live' && match.currentProfit !== undefined && (
@@ -589,7 +589,7 @@ export function MyMatchesScreen({ onNavigate }: MyMatchesScreenProps) {
                             </div>
                           )}
                         </div>
-                      )}
+                      {/* )} */}
 
                       {/* Footer Info */}
                       <div className="flex items-center justify-between">

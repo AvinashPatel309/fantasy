@@ -1,23 +1,47 @@
-import { useState, useEffect } from 'react';
-import { MatchCard } from './MatchCard';
-import { ProfileDrawer } from './ProfileDrawer';
-import { Trophy, Wallet, Bell, Gift, TrendingUp, Menu, ChevronRight, Home, Star, LayoutGrid, Share2 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { useState, useEffect } from "react";
+import { MatchCard } from "./MatchCard";
+import { ProfileDrawer } from "./ProfileDrawer";
+import {
+  Trophy,
+  Wallet,
+  Bell,
+  Gift,
+  TrendingUp,
+  Menu,
+  ChevronRight,
+  Home,
+  Star,
+  LayoutGrid,
+  Share2,
+} from "lucide-react";
+import { motion } from "framer-motion";
 import { useWalletDetails } from "../src/services/payment.service";
-import { useNotificationData } from '../src/services/user.service';
-import { useMatchList } from '../src/services/match.service';
-import type { Screen } from '../App';
+import { useNotificationData } from "../src/services/user.service";
+import { useMatchList } from "../src/services/match.service";
+import type { Screen } from "../App";
 
 interface Match {
   id: number;
   tournament: string;
-  team1: { name: string; fullName: string; flag: string; score?: string; overs?: string };
-  team2: { name: string; fullName: string; flag: string; score?: string; overs?: string };
+  team1: {
+    name: string;
+    fullName: string;
+    flag: string;
+    score?: string;
+    overs?: string;
+  };
+  team2: {
+    name: string;
+    fullName: string;
+    flag: string;
+    score?: string;
+    overs?: string;
+  };
   timeRemaining: string;
   startTime: string;
   prizePool: string;
   hasGiveaway: boolean;
-  status: 'upcoming' | 'live';
+  status: "upcoming" | "live";
   lineupsAnnounced?: boolean;
   time?: string;
   league?: string;
@@ -31,12 +55,16 @@ interface HomeScreenProps {
 
 export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
   const [showProfileDrawer, setShowProfileDrawer] = useState(false);
-  const [selectedSport, setSelectedSport] = useState('cricket');
+  const [selectedSport, setSelectedSport] = useState("cricket");
   const { data, isLoading, isError } = useWalletDetails();
   const [totalAssets, setTotalAssets] = useState(0);
   const [notificationCount, setNotificationCount] = useState(0);
   const { mutate: getNotifications, isPending } = useNotificationData();
-  const { data: matchData, isLoading: matchLoading, isError: matchError } = useMatchList();
+  const {
+    data: matchData,
+    isLoading: matchLoading,
+    isError: matchError,
+  } = useMatchList();
   const [matches, setMatches] = useState<Match[]>([]);
 
   useEffect(() => {
@@ -58,7 +86,7 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
         onError: (error) => {
           console.error("Failed to load notifications:", error);
         },
-      }
+      },
     );
   }, []);
 
@@ -66,38 +94,44 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
     if (matchData && Array.isArray(matchData)) {
       const formattedMatches: Match[] = matchData.map((m: any) => ({
         id: m.id,
-        tournament: m.seriesname || 'Unknown Tournament',
+        tournament: m.seriesname || "Unknown Tournament",
         team1: {
-          name: m.team1name?.toUpperCase() || '',
-          fullName: m.team1name || '',
-          flag: m.team1logo || '',
+          name: m.team1name?.toUpperCase() || "",
+          fullName: m.team1name || "",
+          flag: m.team1logo || "",
         },
         team2: {
-          name: m.team2name?.toUpperCase() || '',
-          fullName: m.team2name || '',
-          flag: m.team2logo || '',
+          name: m.team2name?.toUpperCase() || "",
+          fullName: m.team2name || "",
+          flag: m.team2logo || "",
         },
         timeRemaining: formatTimeDifference(m.timedifference),
         startTime: formatDateTime(m.time_start),
-        prizePool: m.totalWinAmount ? `${m.totalWinAmount.toLocaleString()} USDT` : '0 USDT',
+        prizePool: m.totalWinAmount
+          ? `${m.totalWinAmount.toLocaleString()} USDT`
+          : "0 USDT",
         hasGiveaway: m.totalWinAmount > 0,
-        status: m.matchopenstatus === 'closed' ? 'live' : 'upcoming',
+        status: m.matchopenstatus === "closed" ? "live" : "upcoming",
         lineupsAnnounced: m.playingstatus === 1,
-        league: m.seriesname || '',
-        time: m.locktime || '',
-        matchkey: m.matchkey || '',
+        league: m.seriesname || "",
+        time: m.locktime || "",
+        matchkey: m.matchkey || "",
       }));
 
       setMatches(formattedMatches);
     }
   }, [matchData]);
 
-  const liveMatches = matches.filter(m => m.status === "live");
-  const upcomingMatches = matches.filter(m => m.status === "upcoming");
+  console.log("Matches===>", matchData);
+  console.log("Data===>", useMatchList().data);
+  const liveMatches = matches.filter((m) => m.status === "live");
+  console.log("Live Matches===>", liveMatches);
+  const upcomingMatches = matches.filter((m) => m.status === "upcoming");
+  console.log("Upcoming Matches===>", upcomingMatches);
 
   function formatTimeDifference(seconds: number): string {
-    if (!seconds || isNaN(seconds)) return '';
-    if (seconds <= 0) return 'Match Started';
+    if (!seconds || isNaN(seconds)) return "";
+    if (seconds <= 0) return "Match Started";
 
     const days = Math.floor(seconds / 86400);
     const hours = Math.floor((seconds % 86400) / 3600);
@@ -109,21 +143,21 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
   }
 
   function formatDateTime(dateString: string): string {
-    if (!dateString) return '';
+    if (!dateString) return "";
 
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return '';
+    if (isNaN(date.getTime())) return "";
 
     const options: Intl.DateTimeFormatOptions = {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
       hour12: true,
     };
 
-    return new Intl.DateTimeFormat('en-GB', options).format(date);
+    return new Intl.DateTimeFormat("en-GB", options).format(date);
   }
 
   if (matchLoading) {
@@ -144,7 +178,6 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0f0f1e] via-[#1a1a2e] to-[#0f0f1e] text-white">
-
       {/* Premium Header with Glass Effect */}
       <header className="relative overflow-hidden sticky top-0 z-50">
         <div className="relative px-4 py-4 backdrop-blur-xl bg-gradient-to-b from-[#1a1a2e] to-[#0f0f1e] border-b border-white/10">
@@ -179,7 +212,7 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
               transition={{ duration: 0.5 }}
             >
               <button
-                onClick={() => onNavigate('messages')}
+                onClick={() => onNavigate("messages")}
                 className="w-11 h-11 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center hover:bg-white/20 transition-all hover:scale-105 active:scale-95 relative border border-white/10"
               >
                 <Bell className="w-5 h-5 text-white" />
@@ -190,11 +223,13 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
                 )}
               </button>
               <button
-                onClick={() => onNavigate('myAssets')}
+                onClick={() => onNavigate("myAssets")}
                 className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl hover:bg-white/20 transition-all hover:scale-105 active:scale-95 border border-white/10"
               >
                 <Wallet className="w-5 h-5 text-white" />
-                <p className="text-sm text-white mb-0 leading-tight">{totalAssets.toLocaleString()} USDT</p>
+                <p className="text-sm text-white mb-0 leading-tight">
+                  {totalAssets.toLocaleString()} USDT
+                </p>
               </button>
             </motion.div>
           </div>
@@ -262,13 +297,14 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
                     Lifetime Passive Income
                   </h4>
                   <p className="text-white/80 text-xs leading-tight mb-0">
-                    Earn 20% of contest profit every time your referral plays - forever!
+                    Earn 20% of contest profit every time your referral plays -
+                    forever!
                   </p>
                 </div>
 
                 {/* Right - Enhanced CTA Button */}
                 <button
-                  onClick={() => onNavigate('referEarn')}
+                  onClick={() => onNavigate("referEarn")}
                   className="relative px-3.5 py-2 bg-gradient-to-r from-[#06d6a0] to-[#06d6a0]/80 text-white rounded-xl shadow-lg shadow-[#06d6a0]/40 hover:shadow-xl hover:shadow-[#06d6a0]/50 transition-all transform hover:scale-105 active:scale-95 flex items-center gap-1.5 text-sm shrink-0 overflow-hidden group"
                 >
                   {/* Button Shimmer */}
@@ -298,15 +334,13 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
                   <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
                   <div className="absolute inset-0 w-3 h-3 bg-green-500 rounded-full animate-ping"></div>
                 </div>
-                <h2 className="text-xl mb-0 text-white">
-                  Live Now
-                </h2>
+                <h2 className="text-xl mb-0 text-white">Live Now</h2>
                 <div className="px-2.5 py-1 bg-green-500/20 text-green-400 text-xs rounded-full border border-green-500/30">
                   {liveMatches.length}
                 </div>
               </div>
               <button
-                onClick={() => onNavigate('liveMatches')}
+                onClick={() => onNavigate("liveMatches")}
                 className="flex items-center gap-1 text-sm text-green-500 hover:gap-2 transition-all"
               >
                 <span>View All</span>
@@ -322,7 +356,7 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
               transition={{ duration: 0.5, delay: 0.6 }}
             >
               <div className="overflow-x-auto scrollbar-hide px-4 pb-2">
-                <div className="flex gap-4" style={{ width: 'max-content' }}>
+                <div className="flex gap-4" style={{ width: "max-content" }}>
                   {liveMatches.map((match, idx) => (
                     <motion.div
                       key={match.id}
@@ -333,7 +367,9 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
                     >
                       <MatchCard
                         match={match}
-                        onSelect={(match) => onNavigate('prediction', { match })}
+                        onSelect={(match) =>
+                          onNavigate("prediction", { match })
+                        }
                         isLive={true}
                       />
                     </motion.div>
@@ -375,7 +411,7 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
               >
                 <MatchCard
                   match={match}
-                  onSelect={(match) => onNavigate('contests', { match })}
+                  onSelect={(match) => onNavigate("contests", { match })}
                 />
               </motion.div>
             ))}
@@ -392,7 +428,7 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#e63946] to-transparent opacity-50">
           <motion.div
             className="h-full w-1/3 bg-gradient-to-r from-[#e63946] via-[#f77f00] to-[#fcbf49]"
-            animate={{ x: ['-100%', '300%'] }}
+            animate={{ x: ["-100%", "300%"] }}
             transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
           />
         </div>
@@ -410,30 +446,41 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
             {/* Left Items */}
             <div className="flex-1 flex justify-around">
               {[
-                { icon: Home, label: 'Home', active: true },
-                { icon: Star, label: 'Matches', active: false, onClick: () => onNavigate('myMatches') },
+                { icon: Home, label: "Home", active: true },
+                {
+                  icon: Star,
+                  label: "Matches",
+                  active: false,
+                  onClick: () => onNavigate("myMatches"),
+                },
               ].map((item, idx) => (
                 <motion.button
                   key={item.label}
                   onClick={item.onClick}
                   whileHover={{ scale: 1.1, y: -4 }}
                   whileTap={{ scale: 0.9 }}
-                  className={`relative flex flex-col items-center gap-1.5 px-3 transition-all ${item.active ? 'text-white' : 'text-gray-400'
-                    }`}
+                  className={`relative flex flex-col items-center gap-1.5 px-3 transition-all ${
+                    item.active ? "text-white" : "text-gray-400"
+                  }`}
                 >
                   <div className="relative">
                     <motion.div
-                      className={`relative flex items-center justify-center w-11 h-11 rounded-2xl transition-all ${item.active
-                        ? 'bg-gradient-to-br from-[#e63946] to-[#f77f00] shadow-2xl shadow-[#e63946]/50'
-                        : 'bg-white/5 hover:bg-white/10'
-                        }`}
-                      animate={item.active ? {
-                        boxShadow: [
-                          '0 10px 40px -5px rgba(230, 57, 70, 0.5)',
-                          '0 15px 50px -5px rgba(230, 57, 70, 0.7)',
-                          '0 10px 40px -5px rgba(230, 57, 70, 0.5)',
-                        ]
-                      } : {}}
+                      className={`relative flex items-center justify-center w-11 h-11 rounded-2xl transition-all ${
+                        item.active
+                          ? "bg-gradient-to-br from-[#e63946] to-[#f77f00] shadow-2xl shadow-[#e63946]/50"
+                          : "bg-white/5 hover:bg-white/10"
+                      }`}
+                      animate={
+                        item.active
+                          ? {
+                              boxShadow: [
+                                "0 10px 40px -5px rgba(230, 57, 70, 0.5)",
+                                "0 15px 50px -5px rgba(230, 57, 70, 0.7)",
+                                "0 10px 40px -5px rgba(230, 57, 70, 0.5)",
+                              ],
+                            }
+                          : {}
+                      }
                       transition={{ duration: 2, repeat: Infinity }}
                     >
                       <item.icon className="w-5 h-5" strokeWidth={2.5} />
@@ -444,7 +491,7 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
                           className="absolute inset-0 rounded-2xl border-2 border-[#e63946]"
                           animate={{
                             scale: [1, 1.4],
-                            opacity: [0.5, 0]
+                            opacity: [0.5, 0],
                           }}
                           transition={{ duration: 1.5, repeat: Infinity }}
                         />
@@ -463,7 +510,9 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
                     )}
                   </div>
 
-                  <span className={`text-[10px] tracking-wide ${item.active ? 'font-bold' : 'font-medium'}`}>
+                  <span
+                    className={`text-[10px] tracking-wide ${item.active ? "font-bold" : "font-medium"}`}
+                  >
                     {item.label}
                   </span>
                 </motion.button>
@@ -472,7 +521,7 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
 
             {/* Center Floating Button - Refer & Earn */}
             <motion.button
-              onClick={() => onNavigate('referEarn')}
+              onClick={() => onNavigate("referEarn")}
               className="relative -mt-16 mx-4"
               whileHover={{ scale: 1.05, y: -6 }}
               whileTap={{ scale: 0.95 }}
@@ -506,7 +555,10 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
                   transition={{ duration: 2, repeat: Infinity }}
                 ></motion.div>
 
-                <Gift className="w-7 h-7 text-white relative z-10" strokeWidth={2.5} />
+                <Gift
+                  className="w-7 h-7 text-white relative z-10"
+                  strokeWidth={2.5}
+                />
 
                 {/* Sparkle particles */}
                 <motion.div
@@ -529,15 +581,27 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
 
               {/* Label */}
               <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap">
-                <span className="text-[10px] font-bold text-white tracking-wide">Refer & Earn</span>
+                <span className="text-[10px] font-bold text-white tracking-wide">
+                  Refer & Earn
+                </span>
               </div>
             </motion.button>
 
             {/* Right Items */}
             <div className="flex-1 flex justify-around">
               {[
-                { icon: Wallet, label: 'Assets', active: false, onClick: () => onNavigate('myAssets') },
-                { icon: LayoutGrid, label: 'More', active: false, onClick: () => onNavigate('more') },
+                {
+                  icon: Wallet,
+                  label: "Assets",
+                  active: false,
+                  onClick: () => onNavigate("myAssets"),
+                },
+                {
+                  icon: LayoutGrid,
+                  label: "More",
+                  active: false,
+                  onClick: () => onNavigate("more"),
+                },
               ].map((item, idx) => (
                 <motion.button
                   key={item.label}
@@ -547,9 +611,7 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
                   className="relative flex flex-col items-center gap-1.5 px-3 text-gray-400 transition-all"
                 >
                   <div className="relative">
-                    <motion.div
-                      className="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-white/5 hover:bg-white/10 transition-all"
-                    >
+                    <motion.div className="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-white/5 hover:bg-white/10 transition-all">
                       <item.icon className="w-5 h-5" strokeWidth={2.5} />
                     </motion.div>
                   </div>
@@ -574,27 +636,27 @@ export function HomeScreen({ onNavigate, onLogout }: HomeScreenProps) {
           onClose={() => setShowProfileDrawer(false)}
           onNavigateToProfile={() => {
             setShowProfileDrawer(false);
-            onNavigate('profile');
+            onNavigate("profile");
           }}
           onNavigateToAssets={() => {
             setShowProfileDrawer(false);
-            onNavigate('myAssets');
+            onNavigate("myAssets");
           }}
           onNavigateToSupport={() => {
             setShowProfileDrawer(false);
-            onNavigate('helpSupport', { openSupportForm: true });
+            onNavigate("helpSupport", { openSupportForm: true });
           }}
           onNavigateToSettings={() => {
             setShowProfileDrawer(false);
-            onNavigate('settings');
+            onNavigate("settings");
           }}
           onNavigateToVerification={() => {
             setShowProfileDrawer(false);
-            onNavigate('verification');
+            onNavigate("verification");
           }}
           onNavigateToDeposit={() => {
             setShowProfileDrawer(false);
-            onNavigate('deposit');
+            onNavigate("deposit");
           }}
           onLogout={() => {
             setShowProfileDrawer(false);

@@ -17,7 +17,8 @@ export const useMatchHooks = () => {
         Accept: "application/json",
       },
     });
-    return data?.data?.slice(3900, 3946) || [];
+    console.log("API data", data?.data);
+    return data?.data || [];
   };
 
   // --- Get Contests ---
